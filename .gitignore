@@ -2,6 +2,6 @@
 .pixi/*
 !.pixi/config.toml
 # python
-__pycache__/*
+**/__pycache__/*
 # ms
 **/~\$*.xlsx
