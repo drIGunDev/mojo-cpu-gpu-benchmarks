@@ -11,7 +11,9 @@ def get_eye_matrix(n: Int) -> List[Float32]:
     return matrix^
 
 
-def mul_matrix(a: List[Float32], b: List[Float32], n: Int) -> List[Float32]:
+def mul_matrix(
+    a: List[Float32], b: List[Float32], n: Int, num_threads: Int
+) -> List[Float32]:
     # How many Float32 values fit into one SIMD register
     comptime width = simd_width_of[Float32]()
     # 4 registers per step to keep the execution units busier
@@ -39,19 +41,22 @@ def mul_matrix(a: List[Float32], b: List[Float32], n: Int) -> List[Float32]:
             for j in range(vec_end, n):
                 pr[unsafe_offset=row + j] += aik * pb[unsafe_offset=brow + j]
 
-    parallelize(mul_row, n)
+    # n tasks (one per row) are shared among num_threads workers
+    parallelize(mul_row, n, num_threads)
     return result^
 
 
 def main():
     var n: Int = 10000
+    var num_threads: Int = 1
     var a = get_eye_matrix(n)
     var b = get_eye_matrix(n)
     print("start ...")
     var start = perf_counter_ns()
-    var c = mul_matrix(a, b, n)
+    var c = mul_matrix(a, b, n, num_threads)
     var end = perf_counter_ns()
     print("n =", n)
+    print("threads =", num_threads)
     print("A*B in", Float32(end - start) / 1e9, "s.")
     # Using the result keeps the compiler from removing the computation
     print("check:", c[0], c[n * n - 1])
