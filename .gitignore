@@ -1,7 +1,5 @@
 # pixi environments
-.pixi/*
+.pixi/
 !.pixi/config.toml
-# python
-**/__pycache__/*
-# ms
-**/~\$*.xlsx
+__pycache__/
+~\$*.xlsx

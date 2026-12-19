@@ -88,8 +88,8 @@ def trailing_kernel(
     var n = Int(n32)
     var k0 = Int(k032)
     var k1 = Int(k132)
-    var tw = stack_allocation[TILE * TILE, Float32, address_space=AddressSpace.SHARED]()
-    var tu = stack_allocation[TILE * TILE, Float32, address_space=AddressSpace.SHARED]()
+    var tw = stack_allocation[TILE * TILE, Float32, address_space=AddressSpace.shared]()
+    var tu = stack_allocation[TILE * TILE, Float32, address_space=AddressSpace.shared]()
 
     var lx = Int(thread_idx.x)
     var ly = Int(thread_idx.y)
@@ -274,7 +274,7 @@ def main() raises:
     var a32 = to_float32(a)
 
     var ctx = DeviceContext()
-    print("device:", ctx.name())
+    print("device:", ctx.device().get_name())
     var buffer = ctx.enqueue_create_buffer[DType.float32](n * n)
     ctx.synchronize()
 

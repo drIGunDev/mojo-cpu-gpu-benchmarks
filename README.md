@@ -131,8 +131,11 @@ All versions compute in `Float64`. The times are medians of 5 runs.
 | `mul_vector_mojo` | Plain loop over `List` | 1 | 0.784 s | 1× |
 | `mul_vector_python_numpy` | `np.multiply` into a preallocated array | 1 | 0.245 s | 3.2× |
 | `mul_vector_mojo_parallel` | Loop over pointers, threads | 10 | **0.084 s** | 9.3× |
+| `mul_vector_mojo_fast` | Explicit SIMD, threads | 10 | 0.088 s | 8.9× |
 
 With `num_threads = 1`, `mul_vector_mojo_parallel` takes about 0.21–0.28 s, so 10 threads are only about 3 times faster than one. This is expected: each element needs very little computation, and the speed of memory becomes the limit.
+
+For the same reason `mul_vector_mojo_fast`, with explicit SIMD, is no faster than `mul_vector_mojo_parallel` at 10 threads: the difference between them is within the spread between runs.
 
 The pure Python version (`mul_vector_python`) was not measured: its three lists of 500 million elements need about as much memory as the machine has, or more.
 

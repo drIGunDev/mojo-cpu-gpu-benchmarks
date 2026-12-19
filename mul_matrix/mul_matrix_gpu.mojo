@@ -16,8 +16,8 @@ def mul_kernel(
 ):
     var n = Int(n32)
     # Fast threadgroup shared memory for the tiles of A and B
-    var ta = stack_allocation[TILE * TILE, Float32, address_space=AddressSpace.SHARED]()
-    var tb = stack_allocation[TILE * TILE, Float32, address_space=AddressSpace.SHARED]()
+    var ta = stack_allocation[TILE * TILE, Float32, address_space=AddressSpace.shared]()
+    var tb = stack_allocation[TILE * TILE, Float32, address_space=AddressSpace.shared]()
 
     var lx = Int(thread_idx.x)
     var ly = Int(thread_idx.y)
@@ -74,7 +74,7 @@ def main() raises:
     var c = List[Float32](length=n * n, fill=0.0)
 
     var ctx = DeviceContext()
-    print("device:", ctx.name())
+    print("device:", ctx.device().get_name())
     var da = ctx.enqueue_create_buffer[DType.float32](n * n)
     var db = ctx.enqueue_create_buffer[DType.float32](n * n)
     var dc = ctx.enqueue_create_buffer[DType.float32](n * n)
