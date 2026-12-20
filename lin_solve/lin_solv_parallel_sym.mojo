@@ -11,20 +11,21 @@ comptime BLOCK = 64
 # With fewer rows, starting the threads costs more than the computation itself
 comptime PARALLEL_MIN_ROWS = 128
 
+comptime Float = Float64
 
-def base(i: Int, j: Int, n: Int) -> Float64:
-    var max_value = Float64(n) * 10.0
+def base(i: Int, j: Int, n: Int) -> Float:
+    var max_value = Float(n) * 10.0
     if j >= 0 and j < i:
-        return Float64(j) / Float64(i) * max_value
-    return Float64(n - j) / Float64(n - i) * max_value
+        return Float(j) / Float(i) * max_value
+    return Float(n - j) / Float(n - i) * max_value
 
 
 # Each diagonal element is the sum of the other elements in its row times domination.
 # With domination > 1 the matrix is symmetric and strictly diagonally dominant
-def init_a(n: Int, domination: Float64 = 2.0) -> List[Float64]:
-    var a = List[Float64](length=n * n, fill=0.0)
+def init_a(n: Int, domination: Float = 2.0) -> List[Float]:
+    var a = List[Float](length=n * n, fill=0.0)
     for i in range(n):
-        var s = 0.0
+        var s = Float(0.0)
         for j in range(n):
             a[i * n + j] = base(i, j, n) + base(j, i, n)
             if j != i:
@@ -33,18 +34,18 @@ def init_a(n: Int, domination: Float64 = 2.0) -> List[Float64]:
     return a^
 
 
-def init_x(n: Int) -> List[Float64]:
-    var x = List[Float64](length=n, fill=0.0)
+def init_x(n: Int) -> List[Float]:
+    var x = List[Float](length=n, fill=0.0)
     for i in range(n):
-        x[i] = Float64(i)
+        x[i] = Float(i)
     return x^
 
 
-def init_b(a: List[Float64], x: List[Float64]) -> List[Float64]:
+def init_b(a: List[Float], x: List[Float]) -> List[Float]:
     var n = len(x)
-    var b = List[Float64](length=n, fill=0.0)
+    var b = List[Float](length=n, fill=0.0)
     for i in range(n):
-        var total = 0.0
+        var total = Float(0.0)
         for j in range(n):
             total += a[i * n + j] * x[j]
         b[i] = total
@@ -54,9 +55,9 @@ def init_b(a: List[Float64], x: List[Float64]) -> List[Float64]:
 # Only for symmetric positive definite matrices:
 # no row swaps are needed, and computing the upper triangle is enough.
 # The contents of a and b are modified while solving
-def solve(mut a: List[Float64], mut b: List[Float64]) raises -> List[Float64]:
+def solve(mut a: List[Float], mut b: List[Float]) raises -> List[Float]:
     # 2 SIMD registers per step
-    comptime width = 2 * simd_width_of[Float64]()
+    comptime width = 2 * simd_width_of[Float]()
 
     var n = len(b)
     if len(a) != n * n:
@@ -136,17 +137,17 @@ def solve(mut a: List[Float64], mut b: List[Float64]) raises -> List[Float64]:
             parallelize(update_task, tasks)
 
     # back substitution
-    var x = List[Float64](length=n, fill=0.0)
+    var x = List[Float](length=n, fill=0.0)
     for i in range(n - 1, -1, -1):
-        var total = 0.0
+        var total = Float(0.0)
         for j in range(i + 1, n):
             total += a[i * n + j] * x[j]
         x[i] = (b[i] - total) / a[i * n + i]
     return x^
 
 
-def max_error(x: List[Float64], expected: List[Float64]) -> Float64:
-    var result = 0.0
+def max_error(x: List[Float], expected: List[Float]) -> Float:
+    var result = Float(0.0)
     for i in range(len(x)):
         result = max(result, abs(x[i] - expected[i]))
     return result

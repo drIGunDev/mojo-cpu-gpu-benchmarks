@@ -2,22 +2,23 @@ from max.algorithm import parallelize
 from std.sys import simd_width_of
 from std.time import perf_counter_ns
 
+comptime Float = Float64
 
 def mul_vector(
-    vector1: List[Float64],
-    vector2: List[Float64],
+    vector1: List[Float],
+    vector2: List[Float],
     num_threads: Int,
 ) -> Int:
     var length = len(vector1)
     # Uninitialized buffer: it is written below, before the timing starts
-    var result = List[Float64](unsafe_uninit_length=length)
+    var result = List[Float](unsafe_uninit_length=length)
 
     var p1 = vector1.unsafe_ptr()
     var p2 = vector2.unsafe_ptr()
     var p_out = result.unsafe_ptr()
 
-    # How many Float64 values fit into one SIMD register (2 on Apple Silicon)
-    comptime width = simd_width_of[DType.float64]()
+    # How many Float values fit into one SIMD register (2 on Apple Silicon)
+    comptime width = simd_width_of[Float]()
     var chunk_size = (length + num_threads - 1) // num_threads
 
     # Write every element now, so page faults do not happen inside the timing
@@ -62,8 +63,8 @@ def main():
     var n = 500_000_000
     var num_threads = 10
 
-    var vector1: List[Float64] = [Float64(i) for i in range(n)]
-    var vector2: List[Float64] = [Float64(i) for i in range(n)]
+    var vector1: List[Float] = [Float(i) for i in range(n)]
+    var vector2: List[Float] = [Float(i) for i in range(n)]
 
     var time_taken = mul_vector(vector1, vector2, num_threads)
 

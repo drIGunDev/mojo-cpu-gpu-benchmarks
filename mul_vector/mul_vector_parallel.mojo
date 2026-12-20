@@ -1,15 +1,16 @@
 from max.algorithm import parallelize
 from std.time import perf_counter_ns
 
+comptime Float = Float64
 
-def mul_vector(vector1: List[Float64], vector2: List[Float64], num_threads: Int) -> Int:
+def mul_vector(vector1: List[Float], vector2: List[Float], num_threads: Int) -> Int:
 
     var length = len(vector1)
     var chunk_size = length // num_threads
     print("Vector length:", length)
     print("Number of threads:", num_threads)
     print("Chunk size:", chunk_size)
-    var result = List[Float64](length=length, fill=0.0)
+    var result = List[Float](length=length, fill=0.0)
 
     var pv1 = vector1.unsafe_ptr()
     var pv2 = vector2.unsafe_ptr()
@@ -47,8 +48,8 @@ def main():
     var n = 500_000_000
     var num_threads = 10
 
-    var vector1: List[Float64] = [Float64(i) for i in range(n)]
-    var vector2: List[Float64] = [Float64(i) for i in range(n)]
+    var vector1: List[Float] = [Float(i) for i in range(n)]
+    var vector2: List[Float] = [Float(i) for i in range(n)]
 
     var time_taken = mul_vector(vector1, vector2, num_threads)
 

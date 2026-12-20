@@ -1,9 +1,11 @@
 from std.time import perf_counter_ns
 
-def mul_vector(vector1: List[Float64], vector2: List[Float64]) -> Int:
+comptime Float = Float64
+
+def mul_vector(vector1: List[Float], vector2: List[Float]) -> Int:
 
     var length = len(vector1)
-    var result: List[Float64] = [0.0 for _ in range(length)]
+    var result: List[Float] = [Float(0.0) for _ in range(length)]
 
     print("Starting element-wise multiplication of ", length, " elements...")
 
@@ -23,8 +25,8 @@ def mul_vector(vector1: List[Float64], vector2: List[Float64]) -> Int:
 
 def main():
     var n = 500_000_000
-    var vector1: List[Float64] = [Float64(i) for i in range(n)]
-    var vector2: List[Float64] = [Float64(i) for i in range(n)]
+    var vector1: List[Float] = [Float(i) for i in range(n)]
+    var vector2: List[Float] = [Float(i) for i in range(n)]
 
     var time_taken = mul_vector(vector1, vector2)
 

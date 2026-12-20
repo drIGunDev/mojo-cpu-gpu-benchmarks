@@ -1,22 +1,23 @@
 from std.sys import simd_width_of
 from std.time import perf_counter_ns
 
+comptime Float = Float64
 
 # The n*n matrix is stored in a single flat buffer: element (i, j) = m[i * n + j]
-def get_eye_matrix(n: Int) -> List[Float32]:
-    var matrix = List[Float32](length=n * n, fill=0.0)
+def get_eye_matrix(n: Int) -> List[Float]:
+    var matrix = List[Float](length=n * n, fill=0.0)
     for i in range(n):
         matrix[i * n + i] = 1.0
     return matrix^
 
 
-def mul_matrix(a: List[Float32], b: List[Float32], n: Int) -> List[Float32]:
-    # How many Float32 values fit into one SIMD register
-    comptime width = simd_width_of[Float32]()
+def mul_matrix(a: List[Float], b: List[Float], n: Int) -> List[Float]:
+    # How many Float values fit into one SIMD register
+    comptime width = simd_width_of[Float]()
     # 4 registers per step to keep the execution units busier
     comptime step = 4 * width
 
-    var result = List[Float32](length=n * n, fill=0.0)
+    var result = List[Float](length=n * n, fill=0.0)
     var pa = a.unsafe_ptr()
     var pb = b.unsafe_ptr()
     var pr = result.unsafe_ptr()

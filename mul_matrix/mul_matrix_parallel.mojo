@@ -1,19 +1,20 @@
 from max.algorithm import parallelize
 from std.time import perf_counter_ns
 
+comptime Float = Float64
 
 # The n*n matrix is stored in a single flat buffer: element (i, j) = m[i * n + j]
-def get_eye_matrix(n: Int) -> List[Float32]:
-    var matrix = List[Float32](length=n * n, fill=0.0)
+def get_eye_matrix(n: Int) -> List[Float]:
+    var matrix = List[Float](length=n * n, fill=0.0)
     for i in range(n):
         matrix[i * n + i] = 1.0
     return matrix^
 
 
 def mul_matrix(
-    a: List[Float32], b: List[Float32], n: Int, num_threads: Int
-) -> List[Float32]:
-    var result = List[Float32](length=n * n, fill=0.0)
+    a: List[Float], b: List[Float], n: Int, num_threads: Int
+) -> List[Float]:
+    var result = List[Float](length=n * n, fill=0.0)
     var pa = a.unsafe_ptr()
     var pb = b.unsafe_ptr()
     var pr = result.unsafe_ptr()
@@ -39,7 +40,7 @@ def mul_matrix(
 
 def main():
     var n: Int = 10000
-    var num_threads: Int = 1
+    var num_threads: Int = 10
     var a = get_eye_matrix(n)
     var b = get_eye_matrix(n)
     print("start ...")
